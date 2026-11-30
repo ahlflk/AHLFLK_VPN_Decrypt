@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AHLFLK VPN Decrypt Tool</title>
+  <style>
+    :root {
+      --bg-top: #091326;
+      --bg-bottom: #0d1b33;
+      --card: #12233f;
+      --card-border: #1e375e;
+      --input-bg: #0b162a;
+      --blue-btn: #0277bd;
+      --blue-btn-hover: #0288d1;
+      --blue-accent: #29b6f6;
+      --green-btn: #10a37f;
+      --green-btn-hover: #13b890;
+      --dark-pill: #0f203a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --success: #34d399;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+    }
+
+    body {
+      padding: 18px 16px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    /* Top Logo & Title */
+    .hero {
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    .app-icon-box {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 10px;
+      background: #ffffff;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      box-shadow: 0 8px 22px rgba(2, 119, 189, 0.35);
+    }
+
+    .hero h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--blue-accent);
+      letter-spacing: 0.4px;
+      margin-bottom: 3px;
+    }
+
+    .hero .meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Action Buttons */
+    .stack-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-blue {
+      background: var(--blue-btn);
+      box-shadow: 0 5px 15px rgba(2, 119, 189, 0.3);
+    }
+
+    .btn-blue:hover {
+      background: var(--blue-btn-hover);
+    }
+
+    .btn-green {
+      background: var(--green-btn);
+      box-shadow: 0 5px 15px rgba(16, 163, 127, 0.28);
+    }
+
+    .btn-green:hover {
+      background: var(--green-btn-hover);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-dark {
+      background: var(--dark-pill);
+      border: 1px solid var(--card-border);
+      color: #e2e8f0;
+      font-size: 13px;
+      padding: 10px 12px;
+    }
+
+    .btn-dark:hover {
+      border-color: var(--blue-accent);
+    }
+
+    .stats-bar {
+      width: 100%;
+      background: var(--dark-pill);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    /* Activation & Decrypt Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 15px;
+      padding: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .id-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: monospace;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--blue-accent);
+    }
+
+    .btn-copy-id {
+      background: var(--dark-pill);
+      border: 1px solid var(--card-border);
+      color: var(--blue-accent);
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 9px;
+    }
+
+    .status-ok { color: var(--success); }
+    .status-err { color: var(--danger); }
+
+    .info-box {
+      margin-top: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 7px 11px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-row span { color: var(--muted); }
+    .info-row strong { color: var(--text); }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      max-height: 112px;
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+
+    .config-btn {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .config-btn:hover {
+      border-color: var(--blue-accent);
+    }
+
+    .result-box {
+      background: #070e1a;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #6ee7b7;
+      height: 110px;
+      overflow-y: auto;
+      touch-action: pan-y;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 9px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="app-icon-box">🛡️</div>
+      <h1>AHLFLK DECRYPT PRO</h1>
+      <div class="meta">Version v1.0.0 • Android ID VIP</div>
+    </div>
+
+    <div class="stack-actions">
+      <button class="btn btn-blue" onclick="focusDeviceInput()">
+        📱 Android ID စစ်ဆေးရန်
+      </button>
+
+      <a href="https://t.me/ahlflk2025" target="_blank" class="btn btn-green">
+        👑 Premium VIP (1 Month) ဝယ်ယူရန်
+      </a>
+
+      <div class="row-2">
+        <a href="https://t.me/ahlflk2025" target="_blank" class="btn btn-dark">
+          📣 Channel
+        </a>
+        <a href="https://t.me/ahlflk2025" target="_blank" class="btn btn-dark">
+          💬 Admin
+        </a>
+      </div>
+    </div>
+
+    <div class="stats-bar" id="decoderStats">
+      📊 Available Decoders: Loading...
+    </div>
+
+    <div class="card" id="activationCard">
+      <div class="card-header">🔑 Device Activation (Android ID)</div>
+
+      <div class="id-row">
+        <input type="text" id="deviceIdInput" placeholder="Enter Android ID..." />
+        <button class="btn-copy-id" onclick="copyDeviceId()">Copy</button>
+      </div>
+
+      <button class="btn btn-blue" id="checkBtn" onclick="checkDevice()">
+        ACTIVATE / CHECK VIP
+      </button>
+
+      <div class="status-msg" id="statusText">Android ID ထည့်သွင်းပြီး စစ်ဆေးပါ။</div>
+
+      <div class="info-box hidden" id="accountInfo">
+        <div class="info-row"><span>User Name</span><strong id="accName">-</strong></div>
+        <div class="info-row"><span>Status</span><strong id="accRole">-</strong></div>
+        <div class="info-row"><span>Expiry</span><strong id="accExpiry">-</strong></div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="decryptCard">
+      <div class="card-header">🌐 Decrypt Configurations List</div>
+      <div class="config-grid" id="configGrid"></div>
+
+      <div id="resultSection" class="hidden">
+        <div class="row-2" style="margin-top: 9px;">
+          <button class="btn btn-dark" onclick="copyResult()">📋 Copy JSON</button>
+          <button class="btn btn-green" onclick="downloadResult()">⬇️ Download JSON</button>
+        </div>
+        <div class="result-box" id="resultOutput"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // သင့် Cloudflare Worker URL ကို ဤနေရာတွင် ထည့်ပါ
+    const API_BASE = "https://your-worker.your-subdomain.workers.dev";
+
+    let lastDecryptedText = "";
+    let lastFileName = "decrypted.json";
+
+    document.addEventListener("touchmove", function (e) {
+      if (!e.target.closest(".result-box, .config-grid")) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    function focusDeviceInput() {
+      const el = document.getElementById("deviceIdInput");
+      el.focus();
+    }
+
+    function getInitialDeviceId() {
+      const params = new URLSearchParams(window.location.search);
+      const urlId = params.get("device_id");
+      if (urlId && urlId.trim() !== "") {
+        localStorage.setItem("ahlflk_device_id", urlId.trim());
+        return urlId.trim();
+      }
+      if (window.AndroidApp && typeof window.AndroidApp.getAndroidId === "function") {
+        const nativeId = window.AndroidApp.getAndroidId();
+        if (nativeId) {
+          localStorage.setItem("ahlflk_device_id", nativeId.trim());
+          return nativeId.trim();
+        }
+      }
+      return localStorage.getItem("ahlflk_device_id") || "";
+    }
+
+    function copyDeviceId() {
+      const val = document.getElementById("deviceIdInput").value.trim();
+      if (!val) return alert("Android ID မရှိသေးပါ။");
+      navigator.clipboard.writeText(val);
+      alert("Android ID Copy ကူးပြီးပါပြီ: " + val);
+    }
+
+    async function checkDevice() {
+      const input = document.getElementById("deviceIdInput");
+      const statusText = document.getElementById("statusText");
+      const checkBtn = document.getElementById("checkBtn");
+      const deviceId = input.value.trim();
+
+      if (!deviceId) {
+        statusText.className = "status-msg status-err";
+        statusText.textContent = "⚠️ Android ID ကို အရင်ထည့်သွင်းပေးပါ။";
+        return;
+      }
+
+      localStorage.setItem("ahlflk_device_id", deviceId);
+      checkBtn.disabled = true;
+      statusText.className = "status-msg";
+      statusText.textContent = "Checking Android ID...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/check-device`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deviceId })
+        });
+        const data = await res.json();
+
+        const configs = data.configs || [];
+        document.getElementById("decoderStats").textContent =
+          `📊 Available Decoders: ${configs.length} Configs`;
+
+        const infoBox = document.getElementById("accountInfo");
+        infoBox.classList.remove("hidden");
+        document.getElementById("accName").textContent = data.name || "Guest";
+        document.getElementById("accRole").textContent = data.role || "-";
+        document.getElementById("accExpiry").textContent = data.expiry || "-";
+
+        if (data.valid) {
+          statusText.className = "status-msg status-ok";
+          statusText.textContent = "✅ VIP အကောင့် မှန်ကန်ပါသည်။ Decrypt ပြုလုပ်နိုင်ပါပြီ။";
+          renderConfigs(configs);
+          document.getElementById("decryptCard").classList.remove("hidden");
+        } else {
+          statusText.className = "status-msg status-err";
+          statusText.textContent = "🔒 VIP မရှိသေးပါ (သို့မဟုတ်) သက်တမ်းကုန်ဆုံးနေပါသည်။";
+          document.getElementById("decryptCard").classList.add("hidden");
+        }
+      } catch (err) {
+        statusText.className = "status-msg status-err";
+        statusText.textContent = "❌ Server ချိတ်ဆက်မှု မအောင်မြင်ပါ: " + err.message;
+      } finally {
+        checkBtn.disabled = false;
+      }
+    }
+
+    function renderConfigs(configs) {
+      const grid = document.getElementById("configGrid");
+      grid.innerHTML = "";
+      configs.forEach((cfg, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "config-btn";
+        btn.textContent = `[${idx + 1}] ${cfg.name}`;
+        btn.onclick = () => decryptConfig(cfg.id, cfg.name);
+        grid.appendChild(btn);
+      });
+    }
+
+    async function decryptConfig(configId, configName) {
+      const deviceId = document.getElementById("deviceIdInput").value.trim();
+      const resultSection = document.getElementById("resultSection");
+      const resultOutput = document.getElementById("resultOutput");
+
+      resultSection.classList.remove("hidden");
+      resultOutput.textContent = `⏳ ${configName} ကို Decrypt လုပ်နေပါသည်...`;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/decrypt`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deviceId, configId })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          lastDecryptedText = JSON.stringify(data.data, null, 2);
+          lastFileName = data.fileName || `${configId}_decrypted.json`;
+          resultOutput.textContent = lastDecryptedText;
+        } else {
+          resultOutput.textContent = "❌ Error: " + (data.message || "Decrypt မအောင်မြင်ပါ။");
+        }
+      } catch (err) {
+        resultOutput.textContent = "❌ Network Error: " + err.message;
+      }
+    }
+
+    function copyResult() {
+      if (!lastDecryptedText) return;
+      navigator.clipboard.writeText(lastDecryptedText);
+      alert("JSON ကို Copy ကူးပြီးပါပြီ!");
+    }
+
+    function downloadResult() {
+      if (!lastDecryptedText) return;
+      if (window.AndroidApp && typeof window.AndroidApp.saveJsonFile === "function") {
+        window.AndroidApp.saveJsonFile(lastFileName, lastDecryptedText);
+        return;
+      }
+      const blob = new Blob([lastDecryptedText], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = lastFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedId = getInitialDeviceId();
+      if (savedId) {
+        document.getElementById("deviceIdInput").value = savedId;
+        checkDevice();
+      } else {
+        document.getElementById("statusText").textContent = "Android ID ထည့်သွင်းပြီး စစ်ဆေးပါ။";
+      }
+    });
+  </script>
+</body>
+</html>
